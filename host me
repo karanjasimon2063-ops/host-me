@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Media Sharing Demo</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: auto; padding: 20px; }
+        .box { background: #f0f0f0; padding: 20px; margin: 20px 0; }
+        button { padding: 10px; margin: 5px; }
+        video { max-width: 100%; background: #000; }
+        .status { padding: 10px; margin: 10px 0; }
+        .active { background: #cfc; }
+        .inactive { background: #fcc; }
+    </style>
+</head>
+<body>
+    <h1>Educational Media Sharing Demo</h1>
+    <div class="box">
+        <h2>Screen Sharing</h2>
+        <button id="shareScreen">Share Screen</button>
+        <button id="stopScreen" disabled>Stop</button>
+        <video id="screenVideo" autoplay muted></video>
+        <div id="screenStatus" class="status inactive">Not sharing</div>
+    </div>
+    <div class="box">
+        <h2>Camera & Microphone</h2>
+        <button id="startCamera">Start Camera</button>
+        <button id="stopCamera" disabled>Stop</button>
+        <video id="cameraVideo" autoplay></video>
+        <div id="cameraStatus" class="status inactive">Camera off</div>
+    </div>
+    <script>
+        // Screen Sharing
+        const shareScreenBtn = document.getElementById('shareScreen');
+        const stopScreenBtn = document.getElementById('stopScreen');
+        const screenVideo = document.getElementById('screenVideo');
+        const screenStatus = document.getElementById('screenStatus');
+        let screenStream = null;
+
+        shareScreenBtn.onclick = async () => {
+            try {
+                screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+                screenVideo.srcObject = screenStream;
+                screenStatus.textContent = 'Sharing screen (active)';
+                screenStatus.className = 'status active';
+                shareScreenBtn.disabled = true;
+                stopScreenBtn.disabled = false;
+                screenStream.getVideoTracks()[0].onended = () => stopScreenSharing();
+            } catch (error) {
+                screenStatus.textContent = 'Error: ' + error.message;
+            }
+        };
+
+        function stopScreenSharing() {
+            if (screenStream) screenStream.getTracks().forEach(track => track.stop());
+            screenVideo.srcObject = null;
+            screenStatus.textContent = 'Not sharing';
+            screenStatus.className = 'status inactive';
+            shareScreenBtn.disabled = false;
+            stopScreenBtn.disabled = true;
+        }
+        stopScreenBtn.onclick = stopScreenSharing;
+
+        // Camera & Microphone
+        const startCameraBtn = document.getElementById('startCamera');
+        const stopCameraBtn = document.getElementById('stopCamera');
+        const cameraVideo = document.getElementById('cameraVideo');
+        const cameraStatus = document.getElementById('cameraStatus');
+        let cameraStream = null;
+
+        startCameraBtn.onclick = async () => {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                cameraVideo.srcObject = cameraStream;
+                cameraStatus.textContent = 'Camera active';
+                cameraStatus.className = 'status active';
+                startCameraBtn.disabled = true;
+                stopCameraBtn.disabled = false;
+            } catch (error) {
+                cameraStatus.textContent = 'Error: ' + error.message;
+            }
+        };
+
+        stopCameraBtn.onclick = () => {
+            if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+            cameraVideo.srcObject = null;
+            cameraStatus.textContent = 'Camera off';
+            cameraStatus.className = 'status inactive';
+            startCameraBtn.disabled = false;
+            stopCameraBtn.disabled = true;
+        };
+    </script>
+</body>
+</html>
